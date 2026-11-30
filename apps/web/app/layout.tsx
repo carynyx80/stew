@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Manrope, Unbounded } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "./providers";
 
-const display = Unbounded({ subsets: ["latin"], variable: "--font-display", weight: ["500", "700", "900"], display: "swap" });
-const sans = Manrope({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+// Self-hosted variable fonts (no build-time network dependency).
+const display = localFont({ src: "./fonts/Unbounded.woff2", variable: "--font-display", weight: "500 900", display: "swap" });
+const sans = localFont({ src: "./fonts/Manrope.woff2", variable: "--font-sans", weight: "400 800", display: "swap" });
+const mono = localFont({ src: "./fonts/GeistMono.woff2", variable: "--font-mono", weight: "400 700", display: "swap" });
 
 export const metadata: Metadata = {
   title: "STEWRA · Pass the challenge. Get paid.",
