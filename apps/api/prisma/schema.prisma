@@ -1,3 +1,8 @@
+// STEWRA API database schema.
+// Money is NEVER stored as float:
+//  - usd6 / px8 / sz8 values  -> BigInt (int8) base units
+//  - token amounts (18 decimals) and reward indexes -> Decimal(38,0) / Decimal(65,0) integers
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -5,4 +10,421 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum AccountKind {
+  CHALLENGE
+  FUNDED
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  PASSED
+  FUNDED
+  FAILED
+  CLOSED
+}
+
+enum IntentStatus {
+  PENDING
+  CONFIRMING
+  ACTIVATED
+  EXPIRED
+  FAILED
+}
+
+enum PayToken {
+  USDC
+  STEWRA
+}
+
+enum DepositStatus {
+  SEEN
+  CONFIRMED
+  ACTIVATED
+  UNMATCHED
+  ORPHANED
+}
+
+enum OrderSide {
+  buy
+  sell
+}
+
+enum OrderType {
+  market
+  limit
+  stop
+  take_profit
+}
+
+enum OrderStatus {
+  OPEN
+  FILLED
+  CANCELLED
+  REJECTED
+}
+
+enum PayoutStatus {
+  PENDING
+  REVIEW
+  APPROVED
+  BROADCAST
+  CONFIRMED
+  FAILED
+  REJECTED
+}
+
+enum LedgerSide {
+  DEBIT
+  CREDIT
+}
+
+enum BuybackStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+model User {
+  id               String   @id @default(cuid())
+  /// lowercase 0x address
+  address          String   @unique
+  isBanned         Boolean  @default(false)
+  banReason        String?
+  handle           String?  @unique
+  leaderboardOptIn Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  accounts Account[]
+  intents  ChallengeIntent[]
+  payouts  Payout[]
+  claims   RewardClaim[]
+}
+
+model Nonce {
+  id        String    @id @default(cuid())
+  nonce     String    @unique
+  /// lowercase address the nonce is bound to
+  address   String
+  /// "siwe" | "payout" | "claim"
+  purpose   String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([address, purpose])
+}
+
+model ChallengeIntent {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id])
+  tierId        String
+  payWith       PayToken
+  /// usd6 price after discount
+  priceUsd      BigInt
+  /// usd6 simulated account size locked at intent creation
+  accountSize   BigInt
+  /// exact token base units the sender must transfer
+  amountUnits   Decimal      @db.Decimal(38, 0)
+  tokenAddress  String?
+  tokenDecimals Int
+  /// lowercase sender address (the user's wallet)
+  sender        String
+  status        IntentStatus @default(PENDING)
+  txHash        String?
+  confirmations Int          @default(0)
+  accountId     String?      @unique
+  simulated     Boolean      @default(false)
+  expiresAt     DateTime
+  activatedAt   DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([sender, status])
+  @@index([userId, createdAt])
+}
+
+model Deposit {
+  id          String        @id @default(cuid())
+  txHash      String
+  logIndex    Int
+  blockNumber BigInt
+  blockHash   String
+  /// lowercase token address ("paper-usdc" in paper mode)
+  token       String
+  from        String
+  to          String
+  amountUnits Decimal       @db.Decimal(38, 0)
+  status      DepositStatus @default(SEEN)
+  intentId    String?
+  simulated   Boolean       @default(false)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([txHash, logIndex])
+  @@index([status])
+}
+
+model Account {
+  id              String        @id @default(cuid())
+  /// public short number, e.g. #0421
+  number          Int           @unique @default(autoincrement())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  tierId          String
+  kind            AccountKind
+  phase           Int           @default(1)
+  status          AccountStatus
+  startingBalance BigInt
+  /// realized cash balance usd6
+  balance         BigInt
+  realizedPnl     BigInt        @default(0)
+  dayStartEquity  BigInt
+  dayKey          String
+  highWaterMark   BigInt
+  tradingDays     Int           @default(0)
+  lastTradeDay    String?
+  /// { "YYYY-MM-DD": "usd6 string" }
+  dailyPnl        Json          @default("{}")
+  scalpDay        String?
+  scalpCount      Int           @default(0)
+  failCode        String?
+  failReason      String?
+  failedAt        DateTime?
+  passedAt        DateTime?
+  fundedFromId    String?       @unique
+  fundedAt        DateTime?
+  lastPayoutAt    DateTime?
+  profitWithdrawn BigInt        @default(0)
+  intentId        String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  positions Position[]
+  orders    Order[]
+  fills     Fill[]
+  snapshots EquitySnapshot[]
+  payouts   Payout[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model Position {
+  id          String   @id @default(cuid())
+  accountId   String
+  account     Account  @relation(fields: [accountId], references: [id])
+  symbol      String
+  /// signed sz8: > 0 long, < 0 short
+  size        BigInt
+  entryPx     BigInt
+  leverage    Int
+  tp          BigInt?
+  sl          BigInt?
+  fundingPaid BigInt   @default(0)
+  openedAt    DateTime
+  updatedAt   DateTime @updatedAt
+
+  @@unique([accountId, symbol])
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  accountId    String
+  account      Account     @relation(fields: [accountId], references: [id])
+  symbol       String
+  side         OrderSide
+  type         OrderType
+  size         BigInt
+  price        BigInt?
+  triggerPx    BigInt?
+  reduceOnly   Boolean     @default(false)
+  leverage     Int
+  tp           BigInt?
+  sl           BigInt?
+  status       OrderStatus
+  filledPx     BigInt?
+  rejectReason String?
+  createdAt    DateTime
+  updatedAt    DateTime    @updatedAt
+
+  @@index([accountId, status])
+  @@index([accountId, createdAt])
+}
+
+model Fill {
+  id          String   @id @default(cuid())
+  accountId   String
+  account     Account  @relation(fields: [accountId], references: [id])
+  orderId     String?
+  symbol      String
+  side        OrderSide
+  size        BigInt
+  price       BigInt
+  fee         BigInt   @default(0)
+  realizedPnl BigInt   @default(0)
+  /// order | tp | sl | liquidation | breach | admin
+  reason      String
+  createdAt   DateTime
+
+  @@index([accountId, createdAt])
+}
+
+model EquitySnapshot {
+  id        BigInt   @id @default(autoincrement())
+  accountId String
+  account   Account  @relation(fields: [accountId], references: [id])
+  equity    BigInt
+  t         DateTime
+
+  @@index([accountId, t])
+}
+
+/// Double-entry ledger. Every txnId's DEBIT sum equals its CREDIT sum.
+model LedgerEntry {
+  id        String     @id @default(cuid())
+  txnId     String
+  account   String
+  side      LedgerSide
+  amount    BigInt
+  ref       String?
+  memo      String?
+  createdAt DateTime   @default(now())
+
+  @@index([txnId])
+  @@index([account])
+}
+
+model Payout {
+  id                   String       @id @default(cuid())
+  userId               String
+  user                 User         @relation(fields: [userId], references: [id])
+  accountId            String
+  account              Account      @relation(fields: [accountId], references: [id])
+  /// usd6 gross profit withdrawn from the funded account
+  grossProfit          BigInt
+  /// usd6 trader share sent
+  amount               BigInt
+  wallet               String
+  status               PayoutStatus @default(PENDING)
+  sigNonce             String       @unique
+  txHash               String?
+  /// earlier hashes of the same nonce (gas-bumped replacements)
+  prevTxHashes         String[]     @default([])
+  txNonce              Int?
+  maxFeePerGas         Decimal?     @db.Decimal(38, 0)
+  maxPriorityFeePerGas Decimal?     @db.Decimal(38, 0)
+  sentBlock            BigInt?
+  attempts             Int          @default(0)
+  failReason           String?
+  reviewNote           String?
+  decidedBy            String?
+  simulated            Boolean      @default(false)
+  createdAt            DateTime
+  confirmedAt          DateTime?
+  updatedAt            DateTime     @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model RewardStream {
+  id        String   @id @default(cuid())
+  /// usd6 streamed linearly between startAt and endAt
+  amount    BigInt
+  startAt   DateTime
+  endAt     DateTime
+  source    String
+  ref       String?
+  createdAt DateTime @default(now())
+}
+
+model HolderSnapshot {
+  id            String   @id @default(cuid())
+  takenAt       DateTime
+  totalEligible Decimal  @db.Decimal(38, 0)
+  holderCount   Int
+  rewardIndex   Decimal  @db.Decimal(65, 0)
+  simulated     Boolean  @default(false)
+}
+
+model HolderBalance {
+  id          String   @id @default(cuid())
+  /// lowercase address
+  address     String   @unique
+  /// token base units
+  balance     Decimal  @db.Decimal(38, 0)
+  /// reward index checkpoint (REWARD_INDEX_SCALE)
+  rewardIndex Decimal  @db.Decimal(65, 0)
+  /// usd6 accrued but unclaimed as of the checkpoint
+  accrued     BigInt   @default(0)
+  /// usd6 lifetime claimed
+  claimed     BigInt   @default(0)
+  paper       Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+}
+
+model RewardClaim {
+  id                   String       @id @default(cuid())
+  userId               String
+  user                 User         @relation(fields: [userId], references: [id])
+  address              String
+  amount               BigInt
+  status               PayoutStatus @default(PENDING)
+  sigNonce             String       @unique
+  txHash               String?
+  /// earlier hashes of the same nonce (gas-bumped replacements)
+  prevTxHashes         String[]     @default([])
+  txNonce              Int?
+  maxFeePerGas         Decimal?     @db.Decimal(38, 0)
+  maxPriorityFeePerGas Decimal?     @db.Decimal(38, 0)
+  sentBlock            BigInt?
+  attempts             Int          @default(0)
+  failReason           String?
+  simulated            Boolean      @default(false)
+  createdAt            DateTime
+  confirmedAt          DateTime?
+  updatedAt            DateTime     @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status])
+}
+
+model Buyback {
+  id           String        @id @default(cuid())
+  usdcSpent    BigInt
+  stewraBurned Decimal       @db.Decimal(38, 0)
+  swapTxHash   String?
+  burnTxHash   String?
+  status       BuybackStatus @default(PENDING)
+  simulated    Boolean       @default(false)
+  failReason   String?
+  createdAt    DateTime
+  updatedAt    DateTime      @updatedAt
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model ChainCursor {
+  id          String   @id
+  blockNumber BigInt
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String?
+  action    String
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([action, createdAt])
 }

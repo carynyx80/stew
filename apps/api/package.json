@@ -8,10 +8,12 @@
     "build": "prisma generate && tsc --noEmit -p . && tsup",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit -p .",
-    "test": "vitest run",
+    "test": "prisma generate && vitest run",
     "db:migrate": "prisma migrate deploy",
     "db:dev": "prisma migrate dev",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "db:seed": "tsx src/seed.ts",
+    "db:diff": "prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma --script"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",

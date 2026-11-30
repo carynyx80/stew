@@ -1,7 +1,7 @@
 import { env } from "./env";
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string, public body?: unknown) {
+  constructor(public status: number, message: string, public body?: unknown, public code?: string) {
     super(message);
   }
 }
@@ -24,8 +24,9 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
     body = text;
   }
   if (!res.ok) {
-    const errField = body && typeof body === "object" && "error" in body ? String((body as { error: unknown }).error) : "";
-    const msg = errField || res.statusText || "Request failed";
+    const b = body && typeof body === "object" ? (body as { error?: unknown; message?: unknown }) : {};
+    const msg = (b.message ? String(b.message) : "") || (b.error ? String(b.error) : "") || res.statusText || "Request failed";
+    throw new ApiError(res.status, msg, body, b.error ? String(b.error) : undefined);
     throw new ApiError(res.status, msg, body);
   }
   return body as T;
