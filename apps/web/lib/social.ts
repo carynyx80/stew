@@ -1,7 +1,7 @@
 /**
  * Official STEWRA links. Change them here (or with the env var) and the whole site updates.
  */
-export const X_URL = process.env.NEXT_PUBLIC_X_URL || "https://x.com";
+export const X_URL = process.env.NEXT_PUBLIC_X_URL || "https://x.com/stewradotxyz";
 
 /** $STEWRA contract address on Elysium. Empty = "announced soon" state on the homepage. */
 export const STEWRA_CA = process.env.NEXT_PUBLIC_STEWRA_TOKEN_ADDRESS || "";
