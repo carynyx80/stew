@@ -1,4 +1,6 @@
 "use client";
+import { XIcon } from "@/components/ui/XLink";
+import { X_URL } from "@/lib/social";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { useRef } from "react";
@@ -63,8 +65,8 @@ export function Footer() {
             <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-paper/40">Community</div>
             <ul className="mt-4 space-y-2 text-sm">
               <li>
-                <a href="#" className="inline-flex items-center gap-1 text-paper/80 hover:text-lemon">
-                  X / Twitter <ArrowUpRight className="h-3.5 w-3.5" />
+                <a href={X_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-paper/80 hover:text-lemon">
+                  <XIcon className="h-3.5 w-3.5" /> Follow on X <ArrowUpRight className="h-3.5 w-3.5" />
                 </a>
               </li>
               <li>

@@ -1,4 +1,5 @@
 "use client";
+import { XLink } from "@/components/ui/XLink";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -239,6 +240,9 @@ function SidebarBody({ collapsed, layoutId, onNavigate, onToggle, onClose }: { c
       <div className="space-y-2.5 border-t border-ink-line pt-3">
         <UsdcBalance collapsed={collapsed} />
         <WalletButton collapsed={collapsed} />
+        <div className={cn("flex", collapsed ? "justify-center" : "justify-start")}>
+          <XLink tone="light" size="sm" label={collapsed ? undefined : "Follow on X"} />
+        </div>
         <NetworkStatus collapsed={collapsed} />
       </div>
     </div>

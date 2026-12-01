@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { EnterAppButton } from "./transition";
+import { XLink } from "@/components/ui/XLink";
 import { useFinePointer, useSafeReducedMotion } from "./motion";
 
 /** Lemon glow that trails the cursor (multiply blend: tints white, vanishes on black). */
@@ -104,6 +105,7 @@ export function TopBar() {
           ))}
         </ul>
         <div className="flex items-center gap-1.5">
+          <XLink tone="dark" size="sm" />
           <EnterAppButton size="sm" magnetic={false} />
           <button
             type="button"
