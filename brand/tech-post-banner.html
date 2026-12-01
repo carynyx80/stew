@@ -1,0 +1,81 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>STEWRA tech post banner</title>
+<style>
+  @font-face { font-family: "Unbounded"; src: url("../apps/web/app/fonts/Unbounded.woff2") format("woff2"); font-weight: 500 900; }
+  @font-face { font-family: "Manrope"; src: url("../apps/web/app/fonts/Manrope.woff2") format("woff2"); font-weight: 400 800; }
+  @font-face { font-family: "Geist Mono"; src: url("../apps/web/app/fonts/GeistMono.woff2") format("woff2"); font-weight: 400 700; }
+
+  :root { --ink: #0a0a0a; --ink2: #121410; --line: #262a20; --lemon: #d4ff3a; --lemon-light: #e8ff8a; --paper: #f7f8f2; --muted: #8a8f80; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 675px; background: var(--ink); overflow: hidden; }
+  .b { position: relative; width: 1200px; height: 675px; overflow: hidden; background: var(--ink); font-family: "Manrope", sans-serif; color: var(--paper); }
+
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 48px 48px; mask-image: radial-gradient(ellipse 90% 90% at 50% 40%, #000 35%, transparent 100%); }
+  .glow { position: absolute; width: 900px; height: 900px; left: 50%; top: -620px; transform: translateX(-50%); border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,255,58,0.26) 0%, rgba(212,255,58,0.06) 45%, transparent 70%); }
+  .grain { position: absolute; inset: 0; opacity: 0.07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  .top { position: absolute; left: 60px; right: 60px; top: 50px; display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 44px; height: 44px; border-radius: 22%; box-shadow: 0 0 24px rgba(212,255,58,0.35); }
+  .brand span { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 24px; letter-spacing: -0.02em; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: rgba(18,20,16,0.85);
+    border-radius: 999px; padding: 8px 14px; font-family: "Geist Mono", monospace; font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+  .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lemon); box-shadow: 0 0 10px rgba(212,255,58,0.8); }
+
+  h1 { position: absolute; left: 60px; top: 128px; font-family: "Unbounded", sans-serif; font-weight: 900; text-transform: uppercase;
+    letter-spacing: -0.045em; line-height: 0.95; font-size: 64px; color: #fff; }
+  h1 .hl { position: relative; isolation: isolate; display: inline-block; color: var(--ink); padding: 0 12px 2px; }
+  h1 .hl::before { content: ""; position: absolute; inset: 6px 0 0 0; background: var(--lemon); border-radius: 10px; z-index: -1;
+    box-shadow: 0 0 40px rgba(212,255,58,0.45); transform: rotate(-1.2deg); }
+  h1 .hl span { position: relative; }
+  .sub { position: absolute; left: 60px; top: 278px; font-size: 19px; color: rgba(247,248,242,0.62); }
+  .sub b { color: var(--paper); }
+
+  .tiles { position: absolute; left: 60px; right: 60px; top: 334px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .t { position: relative; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(26,29,22,0.92), rgba(18,20,16,0.92));
+    border-radius: 18px; padding: 18px 20px 18px 20px; height: 118px; overflow: hidden; }
+  .t .n { font-family: "Geist Mono", monospace; font-size: 12px; letter-spacing: 0.16em; color: var(--lemon); }
+  .t .h { margin-top: 10px; font-family: "Unbounded", sans-serif; font-weight: 700; font-size: 19px; letter-spacing: -0.02em; color: #fff; line-height: 1.15; }
+  .t .d { margin-top: 6px; font-size: 14px; line-height: 1.35; color: rgba(247,248,242,0.58); }
+  .t.on { border-color: rgba(212,255,58,0.45); box-shadow: inset 0 0 0 1px rgba(212,255,58,0.15), 0 0 30px rgba(212,255,58,0.12); }
+
+  .foot { position: absolute; left: 60px; right: 60px; bottom: 40px; display: flex; justify-content: space-between; align-items: center;
+    font-family: "Geist Mono", monospace; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .foot b { color: var(--lemon); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="b">
+  <div class="grid"></div>
+  <div class="glow"></div>
+
+  <div class="top">
+    <div class="brand"><img src="../apps/web/public/logo-mark.png" alt="" /><span>STEWRA</span></div>
+    <div class="pill"><span class="dot"></span>Under the hood</div>
+  </div>
+
+  <h1>No black box.<br /><span class="hl"><span>Paid in public.</span></span></h1>
+  <p class="sub">How STEWRA works: <b>live prices, instant funding, onchain payouts.</b></p>
+
+  <div class="tiles">
+    <div class="t"><div class="n">01</div><div class="h">Live prices</div><div class="d">Straight from Hyperliquid, updated live.</div></div>
+    <div class="t"><div class="n">02</div><div class="h">Checked every tick</div><div class="d">A glitchy feed can never fail you.</div></div>
+    <div class="t on"><div class="n">03</div><div class="h">Funded instantly</div><div class="d">Pass and your account opens on the spot.</div></div>
+    <div class="t on"><div class="n">04</div><div class="h">Onchain payouts</div><div class="d">USDC to your wallet. Every payout public.</div></div>
+    <div class="t"><div class="n">05</div><div class="h">Public reserve</div><div class="d">See what's held vs. what's owed, always.</div></div>
+    <div class="t"><div class="n">06</div><div class="h">Holders earn live</div><div class="d">30% of every fee, streamed every second.</div></div>
+  </div>
+
+  <div class="foot"><span>Built on <b>Elysium</b> · Priced by <b>Hyperliquid</b></span><span><b>stewra.xyz</b></span></div>
+
+  <div class="grain"></div>
+</div>
+</body>
+</html>
