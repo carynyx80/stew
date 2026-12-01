@@ -8,7 +8,7 @@ export const elysiumChain = {
   name: "Elysium",
   nativeCurrency: { name: "HYPE", symbol: "HYPE", decimals: 18 },
   rpcUrls: { default: { http: [ELYSIUM_RPC] }, public: { http: [ELYSIUM_RPC] } },
-  blockExplorers: { default: { name: "Elysium Explorer", url: "https://explorer.elysium.kinetiq.xyz" } },
+  blockExplorers: { default: { name: "Elysium Explorer", url: "https://elysium.kinetiq.xyz" } },
 } as const;
 
 export const explorerTx = (hash: string) => `${elysiumChain.blockExplorers.default.url}/tx/${hash}`;
