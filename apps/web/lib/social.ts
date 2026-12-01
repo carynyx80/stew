@@ -1,4 +1,10 @@
 /**
- * Official STEWRA social links. Change them here (or with the env var) and every X logo on the site updates.
+ * Official STEWRA links. Change them here (or with the env var) and the whole site updates.
  */
 export const X_URL = process.env.NEXT_PUBLIC_X_URL || "https://x.com";
+
+/** $STEWRA contract address on Elysium. Empty = "announced soon" state on the homepage. */
+export const STEWRA_CA = process.env.NEXT_PUBLIC_STEWRA_TOKEN_ADDRESS || "";
+
+/** Where people buy $STEWRA (DEX / launchpad link). Empty = button shows "Opening soon". */
+export const BUY_STEWRA_URL = process.env.NEXT_PUBLIC_BUY_STEWRA_URL || "";

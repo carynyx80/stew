@@ -8,6 +8,7 @@ import { HowItWorks } from "@/components/marketing/HowItWorks";
 import { MarketsOpen } from "@/components/marketing/MarketsOpen";
 import { PayoutTicker } from "@/components/marketing/PayoutTicker";
 import { StatsStrip } from "@/components/marketing/StatsStrip";
+import { TokenCa } from "@/components/marketing/TokenCa";
 
 export const metadata: Metadata = {
   title: "STEWRA · Pass the challenge. Get paid.",
@@ -19,6 +20,7 @@ export default function HomePage() {
   return (
     <main>
       <Hero />
+      <TokenCa />
       <StatsStrip />
       <PayoutTicker />
       <ChallengePicker />
