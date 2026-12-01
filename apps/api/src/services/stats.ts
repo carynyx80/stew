@@ -20,7 +20,7 @@ export class StatsService {
 
   private async compute(): Promise<StatsDTO> {
     const { prisma, rewards, payouts, config, clock } = this.ctx;
-    const [sold, passed, failed, paid, claimed, burned, bal, owed, wallet, active, funded] = await Promise.all([
+    const [sold, passed, failed, paid, claimed, burned, bal, owed, wallet, active, funded, holders] = await Promise.all([
       prisma.challengeIntent.count({ where: { status: "ACTIVATED" } }),
       prisma.account.count({ where: { kind: "CHALLENGE", status: "PASSED" } }),
       prisma.account.count({ where: { kind: "CHALLENGE", status: "FAILED" } }),
@@ -32,6 +32,7 @@ export class StatsService {
       payouts.walletBalance(),
       prisma.account.findMany({ where: { status: "ACTIVE" }, distinct: ["userId"], select: { userId: true } }),
       prisma.account.findMany({ where: { status: "FUNDED" }, distinct: ["userId"], select: { userId: true } }),
+      prisma.holderBalance.aggregate({ where: { balance: { gt: 0 }, paper: config.mode === "paper" }, _count: { _all: true }, _sum: { balance: true } }),
     ]);
     const decided = passed + failed;
     const nowS = Math.floor(clock.now() / 1000);
@@ -49,6 +50,8 @@ export class StatsService {
       companyWalletBalance: wallet === null ? null : wallet.toString(),
       activeTraders: active.length,
       fundedTraders: funded.length,
+      holderCount: holders._count._all,
+      holderEligibleSupply: holders._sum.balance ? dec(holders._sum.balance).toString() : "0",
       updatedAt: new Date(clock.now()).toISOString(),
     };
   }

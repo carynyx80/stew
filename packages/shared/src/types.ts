@@ -261,6 +261,10 @@ export interface StatsDTO {
   companyWalletBalance: string | null; // usd6, null if not available
   activeTraders: number;
   fundedTraders: number;
+  /** $STEWRA holders currently earning (excludes company wallet, burn address and LP / launchpad pools) */
+  holderCount?: number;
+  /** total $STEWRA (18-decimal base units) held by earning holders */
+  holderEligibleSupply?: string;
   updatedAt: string;
 }
 
