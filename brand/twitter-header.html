@@ -1,0 +1,156 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>STEWRA X header</title>
+<style>
+  @font-face { font-family: "Unbounded"; src: url("../apps/web/app/fonts/Unbounded.woff2") format("woff2"); font-weight: 500 900; }
+  @font-face { font-family: "Manrope"; src: url("../apps/web/app/fonts/Manrope.woff2") format("woff2"); font-weight: 400 800; }
+  @font-face { font-family: "Geist Mono"; src: url("../apps/web/app/fonts/GeistMono.woff2") format("woff2"); font-weight: 400 700; }
+
+  :root { --ink: #0a0a0a; --ink2: #121410; --line: #24281f; --lemon: #d4ff3a; --lemon-light: #e8ff8a; --paper: #f7f8f2; --muted: #8a8f80; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1500px; height: 500px; background: var(--ink); overflow: hidden; }
+
+  .banner { position: relative; width: 1500px; height: 500px; overflow: hidden; background: var(--ink); font-family: "Manrope", sans-serif; color: var(--paper); }
+
+  /* background: grid, glows, grain */
+  .grid { position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size: 50px 50px; mask-image: radial-gradient(ellipse 85% 90% at 62% 45%, #000 40%, transparent 100%); }
+  .glow1 { position: absolute; width: 760px; height: 760px; right: -140px; top: -330px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,255,58,0.30) 0%, rgba(212,255,58,0.08) 40%, transparent 70%); }
+  .glow2 { position: absolute; width: 520px; height: 520px; left: 300px; bottom: -380px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,255,58,0.12) 0%, transparent 70%); }
+  .grain { position: absolute; inset: 0; opacity: 0.07; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+  /* chart */
+  svg.chart { position: absolute; left: 0; top: 0; }
+
+  /* headline block (centre-left, clear of the avatar in the bottom-left) */
+  .copy { position: absolute; left: 330px; top: 52px; width: 720px; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: rgba(18,20,16,0.8);
+    border-radius: 999px; padding: 8px 14px; font-family: "Geist Mono", monospace; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+  .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--lemon); box-shadow: 0 0 12px rgba(212,255,58,0.8); }
+  .pill b { color: var(--paper); font-weight: 500; }
+  h1 { margin-top: 22px; font-family: "Unbounded", sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -0.045em; line-height: 0.95; font-size: 60px; color: #fff; }
+  h1 .paid { position: relative; isolation: isolate; display: inline-block; color: var(--ink); padding: 0 12px 2px; margin-left: 2px; }
+  h1 .paid::before { content: ""; position: absolute; inset: 6px 0 0 0; background: var(--lemon); border-radius: 10px; z-index: -1; box-shadow: 0 0 40px rgba(212,255,58,0.45); transform: rotate(-1.5deg); }
+  h1 .paid span { position: relative; }
+  .sub { margin-top: 18px; max-width: 640px; font-size: 18px; line-height: 1.45; color: rgba(247,248,242,0.66); }
+  .sub b { color: var(--paper); font-weight: 700; }
+
+  /* facts row */
+  .facts { position: absolute; left: 330px; top: 396px; display: flex; gap: 10px; }
+  .fact { border: 1px solid var(--line); background: rgba(18,20,16,0.85); border-radius: 14px; padding: 10px 14px; }
+  .fact .k { font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .fact .v { margin-top: 3px; font-family: "Geist Mono", monospace; font-size: 18px; font-weight: 600; color: #fff; font-variant-numeric: tabular-nums; }
+  .fact .v em { font-style: normal; color: var(--lemon); }
+
+  /* ticker chips on the chart */
+  .chip { position: absolute; display: flex; align-items: center; gap: 8px; padding: 7px 11px; border-radius: 999px;
+    background: rgba(10,10,10,0.88); border: 1px solid var(--line); font-family: "Geist Mono", monospace; font-size: 13px; color: var(--paper); }
+  .chip i { width: 6px; height: 6px; border-radius: 50%; background: var(--lemon); box-shadow: 0 0 8px rgba(212,255,58,0.9); }
+  .chip span { color: var(--muted); }
+
+  /* brand (bottom-right) */
+  .brand { position: absolute; right: 54px; bottom: 44px; display: flex; align-items: center; gap: 16px; }
+  .brand img { width: 64px; height: 64px; border-radius: 22%; box-shadow: 0 0 30px rgba(212,255,58,0.35); }
+  .brand .word { font-family: "Unbounded", sans-serif; font-weight: 800; font-size: 34px; letter-spacing: -0.02em; color: #fff; line-height: 1; }
+  .brand .url { margin-top: 6px; font-family: "Geist Mono", monospace; font-size: 14px; letter-spacing: 0.08em; color: var(--lemon); }
+  .elysium { position: absolute; right: 56px; top: 40px; font-family: "Geist Mono", monospace; font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+  .elysium b { color: var(--lemon); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="banner">
+  <div class="grid"></div>
+  <div class="glow1"></div>
+  <div class="glow2"></div>
+
+  <!-- Rising price line + candles across the right half -->
+  <svg class="chart" width="1500" height="500" viewBox="0 0 1500 500">
+    <defs>
+      <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#D4FF3A" stop-opacity="0.28" />
+        <stop offset="1" stop-color="#D4FF3A" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="stroke" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#D4FF3A" stop-opacity="0" />
+        <stop offset="0.25" stop-color="#D4FF3A" stop-opacity="0.55" />
+        <stop offset="1" stop-color="#E8FF8A" stop-opacity="1" />
+      </linearGradient>
+      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="6" result="b" />
+        <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+    </defs>
+
+    <!-- faint candles -->
+    <g opacity="0.55">
+      <g stroke="#3a4030" stroke-width="2">
+        <line x1="1010" y1="300" x2="1010" y2="372" /><line x1="1048" y1="318" x2="1048" y2="388" />
+        <line x1="1086" y1="282" x2="1086" y2="352" /><line x1="1124" y1="268" x2="1124" y2="330" />
+        <line x1="1162" y1="276" x2="1162" y2="338" /><line x1="1200" y1="236" x2="1200" y2="304" />
+        <line x1="1238" y1="214" x2="1238" y2="276" /><line x1="1276" y1="226" x2="1276" y2="288" />
+        <line x1="1314" y1="184" x2="1314" y2="250" /><line x1="1352" y1="160" x2="1352" y2="222" />
+        <line x1="1390" y1="136" x2="1390" y2="196" /><line x1="1428" y1="112" x2="1428" y2="172" />
+      </g>
+      <g>
+        <rect x="1001" y="312" width="18" height="44" rx="3" fill="#2a2f22" />
+        <rect x="1039" y="330" width="18" height="40" rx="3" fill="#EA3943" opacity="0.6" />
+        <rect x="1077" y="296" width="18" height="42" rx="3" fill="#2a2f22" />
+        <rect x="1115" y="280" width="18" height="34" rx="3" fill="#2a2f22" />
+        <rect x="1153" y="290" width="18" height="30" rx="3" fill="#EA3943" opacity="0.6" />
+        <rect x="1191" y="250" width="18" height="40" rx="3" fill="#2a2f22" />
+        <rect x="1229" y="228" width="18" height="34" rx="3" fill="#2a2f22" />
+        <rect x="1267" y="240" width="18" height="30" rx="3" fill="#EA3943" opacity="0.6" />
+        <rect x="1305" y="198" width="18" height="38" rx="3" fill="#2a2f22" />
+        <rect x="1343" y="174" width="18" height="34" rx="3" fill="#2a2f22" />
+        <rect x="1381" y="150" width="18" height="32" rx="3" fill="#2a2f22" />
+        <rect x="1419" y="126" width="18" height="32" rx="3" fill="#2a2f22" />
+      </g>
+    </g>
+
+    <!-- area + line -->
+    <path d="M 760 420 C 830 410, 860 380, 905 386 S 975 356, 1015 344 S 1070 362, 1100 328 S 1150 300, 1180 306 S 1235 252, 1270 258 S 1320 214, 1350 200 S 1400 150, 1440 120 L 1500 96 L 1500 500 L 760 500 Z" fill="url(#fill)" />
+    <path d="M 760 420 C 830 410, 860 380, 905 386 S 975 356, 1015 344 S 1070 362, 1100 328 S 1150 300, 1180 306 S 1235 252, 1270 258 S 1320 214, 1350 200 S 1400 150, 1440 120 L 1500 96" fill="none" stroke="url(#stroke)" stroke-width="4" stroke-linecap="round" filter="url(#glow)" />
+    <!-- live dot -->
+    <circle cx="1440" cy="120" r="18" fill="#D4FF3A" opacity="0.18" />
+    <circle cx="1440" cy="120" r="7" fill="#E8FF8A" filter="url(#glow)" />
+  </svg>
+
+  <!-- ticker chips (no prices: the banner stays accurate forever) -->
+  <div class="chip" style="left: 1105px; top: 236px;"><i></i>NVDA <span>24/7</span></div>
+  <div class="chip" style="left: 1236px; top: 168px;"><i></i>GOLD <span>24/7</span></div>
+  <div class="chip" style="left: 1010px; top: 300px;"><i></i>S&amp;P 500 <span>24/7</span></div>
+  <div class="chip" style="left: 1312px; top: 92px;"><i></i>TSLA <span>24/7</span></div>
+
+  <div class="elysium">Built on <b>Elysium</b> · Live prices from Hyperliquid</div>
+
+  <div class="copy">
+    <div class="pill"><span class="dot"></span><b>Open 24/7</b> · Stocks · Gold · Indexes</div>
+    <h1>Pass the<br />challenge.<br />Get <span class="paid"><span>paid.</span></span></h1>
+    <p class="sub">Trade <b>NVIDIA, Gold &amp; the S&amp;P 500</b> 24/7. Get paid in <b>real USDC</b>.</p>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><div class="k">Challenges from</div><div class="v"><em>$20</em></div></div>
+    <div class="fact"><div class="k">Profit target</div><div class="v">+8%</div></div>
+    <div class="fact"><div class="k">Profit split</div><div class="v"><em>80%</em></div></div>
+    <div class="fact"><div class="k">Holders earn</div><div class="v">30% of fees</div></div>
+  </div>
+
+  <div class="brand">
+    <img src="../apps/web/public/logo-mark.png" alt="" />
+    <div>
+      <div class="word">STEWRA</div>
+      <div class="url">stewra.xyz</div>
+    </div>
+  </div>
+
+  <div class="grain"></div>
+</div>
+</body>
+</html>
