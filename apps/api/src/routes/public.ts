@@ -25,6 +25,8 @@ export async function publicRoutes(app: FastifyInstance, ctx: AppContext) {
     companyWallet: config.companyWallet,
     usdcAddress: config.usdcAddress ?? null,
     stewraTokenAddress: config.stewraAddress ?? null,
+    // Paying in $STEWRA needs a price source (DEX router quote or a fixed STEWRA_USD_PRICE).
+    stewraPayEnabled: !!config.stewraAddress && (config.mode === "paper" || !!config.dexRouter || !!config.stewraUsdPrice),
     tiers: settings.tiers,
     rules: settings.rules,
     fees: settings.feeSplit,

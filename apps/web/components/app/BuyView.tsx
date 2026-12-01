@@ -367,7 +367,7 @@ export function BuyView() {
   if (cfg.isError || !cfg.data) return <ApiDown error={cfg.error} onRetry={() => cfg.refetch()} />;
   const c = cfg.data;
   const tiers = c.tiers.filter((t) => t.enabled);
-  const stewraEnabled = !!c.stewraTokenAddress && c.mode !== "paper";
+  const stewraEnabled = !!c.stewraTokenAddress && c.mode !== "paper" && c.stewraPayEnabled === true;
   const featuredIdx = tiers.length >= 3 ? 1 : -1;
 
   return (

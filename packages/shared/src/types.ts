@@ -18,6 +18,8 @@ export interface PublicConfigDTO {
   companyWallet: `0x${string}`;
   usdcAddress: `0x${string}` | null;
   stewraTokenAddress: `0x${string}` | null;
+  /** True when challenges can be paid in $STEWRA (a price source is configured) */
+  stewraPayEnabled?: boolean;
   tiers: TierConfig[];
   rules: RulesConfig;
   fees: FeeSplitConfig;
