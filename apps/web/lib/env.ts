@@ -1,4 +1,5 @@
 import { COMPANY_WALLET, ELYSIUM_CHAIN_ID, ELYSIUM_RPC } from "@stewra/shared";
+import { STEWRA_CA } from "./social";
 
 export const env = {
   /** Browser calls go through the Next.js rewrite at /api (first-party cookies). */
@@ -9,5 +10,5 @@ export const env = {
   chainId: Number(process.env.NEXT_PUBLIC_CHAIN_ID || ELYSIUM_CHAIN_ID),
   rpcUrl: process.env.NEXT_PUBLIC_RPC_URL || ELYSIUM_RPC,
   usdcAddress: (process.env.NEXT_PUBLIC_USDC_ADDRESS || "") as `0x${string}` | "",
-  stewraTokenAddress: (process.env.NEXT_PUBLIC_STEWRA_TOKEN_ADDRESS || "") as `0x${string}` | "",
+  stewraTokenAddress: STEWRA_CA as `0x${string}` | "",
 };
